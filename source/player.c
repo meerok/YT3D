@@ -21,7 +21,7 @@
 #define LATE_DROP_SECONDS 0.15
 #define DECODE_STACK_BYTES (128 * 1024)
 
-const Profile PROFILES[PROFILE_COUNT] = {
+const QualityProfile PROFILES[PROFILE_COUNT] = {
     {"Fast", 256, 144, 12, 8},
     {"Balanced", 320, 180, 15, 6},
     {"Sharp", 400, 224, 15, 5},
@@ -396,7 +396,7 @@ void player_exit(void)
 }
 
 void player_start(const char *video_id, uint32_t start_seconds, uint32_t ip, uint16_t port,
-                  const Profile *profile)
+                  const QualityProfile *profile)
 {
     player_stop();
     if (!textures_ready) {
