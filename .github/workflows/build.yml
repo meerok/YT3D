@@ -34,8 +34,11 @@ jobs:
         run: |
           set -o pipefail
           {
-            dkp-pacman -Syu --noconfirm
-            dkp-pacman -S --noconfirm 3ds-dev 3ds-libjpeg-turbo
+            for attempt in 1 2 3 4 5; do
+              dkp-pacman -Syu --noconfirm && dkp-pacman -S --noconfirm 3ds-dev 3ds-libjpeg-turbo && break
+              echo "devkitPro mirror failed, retry $attempt"
+              sleep $((attempt * 15))
+            done
             apt-get update
             apt-get install -y python3 curl unzip build-essential git
           } 2>&1 | tee -a ci.log
