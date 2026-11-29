@@ -1,11 +1,21 @@
 # YT3D build. Requires devkitARM, libctru, citro2d/citro3d, libjpeg-turbo (3ds-libjpeg-turbo).
 # Producing a CIA additionally needs makerom and bannertool on PATH and Python 3.
 
+# Host side targets (test, clean) need no 3DS toolchain.
+ifeq ($(MAKECMDGOALS),test)
+HOST_ONLY := 1
+endif
+ifeq ($(MAKECMDGOALS),clean)
+HOST_ONLY := 1
+endif
+
+ifndef HOST_ONLY
 ifeq ($(strip $(DEVKITARM)),)
 $(error Set DEVKITARM, for example export DEVKITARM=$$DEVKITPRO/devkitARM)
 endif
 ifeq ($(strip $(DEVKITPRO)),)
 $(error Set DEVKITPRO, for example export DEVKITPRO=/opt/devkitpro)
+endif
 endif
 
 TARGET          := YT3D
