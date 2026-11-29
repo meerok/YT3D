@@ -14,10 +14,10 @@ typedef struct {
     uint16_t height;
     uint16_t fps;
     uint16_t quality; /* ffmpeg -q:v, lower is better */
-} Profile;
+} QualityProfile;
 
 #define PROFILE_COUNT 3
-extern const Profile PROFILES[PROFILE_COUNT];
+extern const QualityProfile PROFILES[PROFILE_COUNT];
 
 typedef enum {
     PLAYER_IDLE = 0,
@@ -32,7 +32,7 @@ bool player_init(void);
 void player_exit(void);
 
 void player_start(const char *video_id, uint32_t start_seconds, uint32_t ip, uint16_t port,
-                  const Profile *profile);
+                  const QualityProfile *profile);
 void player_stop(void);
 void player_update(void);
 void player_toggle_pause(void);
