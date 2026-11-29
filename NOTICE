@@ -1,0 +1,6 @@
+app.rsf is adapted from template.rsf in Steveice10/buildtools
+(https://github.com/Steveice10/buildtools), which is released under the MIT license.
+
+The application links against libctru, citro2d, citro3d (devkitPro) and
+libjpeg-turbo. The helper server uses yt-dlp and ffmpeg at run time; neither is
+bundled with this repository.
