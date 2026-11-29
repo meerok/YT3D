@@ -34,43 +34,11 @@ jobs:
         run: |
           set -o pipefail
           {
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Unit tests for the app helpers
-        run: make test
-      - name: Server tests
-        run: python3 -m unittest tests/test_server.py
-
-  build:
-    runs-on: ubuntu-latest
-    container: devkitpro/devkitarm:latest
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install libraries
-        run: |
-          set -o pipefail
-          {
-            dkp-pacman -Syu --noconfirm
-            dkp-pacman -S --noconfirm 3ds-dev 3ds-libjpeg-turbo
+            for attempt in 1 2 3 4 5; do
+              dkp-pacman -Syu --noconfirm && dkp-pacman -S --noconfirm 3ds-dev 3ds-libjpeg-turbo && break
+              echo "devkitPro mirror failed, retry $attempt"
+              sleep $((attempt * 15))
+            done
             apt-get update
             apt-get install -y python3 curl unzip build-essential git
           } 2>&1 | tee -a ci.log
@@ -92,7 +60,7 @@ jobs:
             curl -fsSL "$(asset_url diasurgical/bannertool "a['name'] == 'bannertool.zip'")" -o bannertool.zip
             unzip -o bannertool.zip
             install -m 755 "$(find Project_CTR/makerom -type f -name makerom -perm -u+x | head -n1)" /usr/local/bin/makerom
-            install -m 755 "$(find . -type f -name bannertool -path '*linux*' | head -n1)" /usr/local/bin/bannertool
+            install -m 755 "$(find . -type f -name bannertool -path '*linux-x86_64*' | head -n1)" /usr/local/bin/bannertool
             ls -l /usr/local/bin/bannertool /usr/local/bin/makerom
             echo "DIAG bannertool: $(find . -type f -name bannertool | tr '\n' ' ')"
             echo "DIAG ldd: $(ldd /usr/local/bin/bannertool 2>&1 | tr '\n' ';')"
