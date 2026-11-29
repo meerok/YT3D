@@ -56,7 +56,7 @@ jobs:
             curl -fsSL "$(asset_url diasurgical/bannertool "a['name'] == 'bannertool.zip'")" -o bannertool.zip
             unzip -o bannertool.zip
             install -m 755 "$(find . -type f -name makerom | head -n1)" /usr/local/bin/makerom
-            install -m 755 "$(find . -type f -name bannertool -path '*linux*' | head -n1)" /usr/local/bin/bannertool
+            install -m 755 "$(find . -type f -name bannertool -path '*linux-x86_64*' | head -n1)" /usr/local/bin/bannertool
             makerom -version || true
           } 2>&1 | tee -a "$GITHUB_WORKSPACE/ci.log"
 
@@ -71,9 +71,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import re
-          all_lines = open("ci.log", errors="replace").read().splitlines()
-          hits = [l[:300] for l in all_lines if re.search(r"error|undefined reference|cannot find|No such|Error \d", l)]
-          lines = hits[:25] + ["--- tail ---"] + [l[:300] for l in all_lines[-6:]]
+          lines = open("ci.log", errors="replace").read().splitlines()[-60:]
           text = "\n".join(lines).replace("%", "%25").replace("\r", "").replace("\n", "%0A")
           print("::error title=CI log tail::" + text)
           PY
