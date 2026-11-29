@@ -34,11 +34,43 @@ jobs:
         run: |
           set -o pipefail
           {
-            for attempt in 1 2 3 4 5; do
-              dkp-pacman -Syu --noconfirm && dkp-pacman -S --noconfirm 3ds-dev 3ds-libjpeg-turbo && break
-              echo "devkitPro mirror failed, retry $attempt"
-              sleep $((attempt * 15))
-            done
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Unit tests for the app helpers
+        run: make test
+      - name: Server tests
+        run: python3 -m unittest tests/test_server.py
+
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install libraries
+        run: |
+          set -o pipefail
+          {
+            dkp-pacman -Syu --noconfirm
+            dkp-pacman -S --noconfirm 3ds-dev 3ds-libjpeg-turbo
             apt-get update
             apt-get install -y python3 curl unzip build-essential git
           } 2>&1 | tee -a ci.log
@@ -61,7 +93,10 @@ jobs:
             unzip -o bannertool.zip
             install -m 755 "$(find Project_CTR/makerom -type f -name makerom -perm -u+x | head -n1)" /usr/local/bin/makerom
             install -m 755 "$(find . -type f -name bannertool -path '*linux*' | head -n1)" /usr/local/bin/bannertool
-            makerom -version || true
+            ls -l /usr/local/bin/bannertool /usr/local/bin/makerom
+            echo "DIAG bannertool: $(find . -type f -name bannertool | tr '\n' ' ')"
+            echo "DIAG ldd: $(ldd /usr/local/bin/bannertool 2>&1 | tr '\n' ';')"
+            echo "DIAG run: $(bannertool 2>&1 | head -n2 | tr '\n' ';')"
           } 2>&1 | tee -a "$GITHUB_WORKSPACE/ci.log"
 
       - name: Build 3dsx and cia
@@ -76,7 +111,7 @@ jobs:
           python3 - <<'PY'
           import re
           all_lines = open("ci.log", errors="replace").read().splitlines()
-          hits = [l[:300] for l in all_lines if re.search(r"error|undefined reference|cannot find|No such|Error \d", l)]
+          hits = [l[:300] for l in all_lines if re.search(r"error|undefined reference|cannot find|No such|Error \d|DIAG", l)]
           lines = hits[:25] + ["--- tail ---"] + [l[:300] for l in all_lines[-6:]]
           text = "\n".join(lines).replace("%", "%25").replace("\r", "").replace("\n", "%0A")
           print("::error title=CI log tail::" + text)
