@@ -1,0 +1,8 @@
+build/
+output/
+__pycache__/
+*.pyc
+tests/test_util
+*.cia
+*.3dsx
+*.elf
